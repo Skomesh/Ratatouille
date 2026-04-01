@@ -152,6 +152,66 @@ QVariantList optionsFromLabels(const QMap<int, QString> &labels)
 
 QVariantList recursiveList(const QVariantList &list);
 QVariantMap recursiveMap(const QVariantMap &map);
+QVariant unwrapVariant(const QVariant &value);
+QVariant decodeResolutionValue(const QVariant &value);
+QVariant decodeButtonMappingValue(const QVariant &value);
+QVariant decodeLedColorValue(const QVariant &value);
+
+QVariantList objectPathListToVariantList(const QList<QDBusObjectPath> &paths)
+{
+    QVariantList result;
+    result.reserve(paths.size());
+    for (const auto &path : paths) {
+        result.append(path.path());
+    }
+    return result;
+}
+
+QVariantList uintListToVariantList(const QList<uint> &values)
+{
+    QVariantList result;
+    result.reserve(values.size());
+    for (const auto value : values) {
+        result.append(static_cast<int>(value));
+    }
+    return result;
+}
+
+QVariantList decodeMacroEvents(const QDBusArgument &argument)
+{
+    QVariantList events;
+    argument.beginArray();
+    while (!argument.atEnd()) {
+        quint32 type = 0;
+        quint32 value = 0;
+        argument.beginStructure();
+        argument >> type >> value;
+        argument.endStructure();
+        events.append(QVariantList{static_cast<int>(type), static_cast<int>(value)});
+    }
+    argument.endArray();
+    return events;
+}
+
+QVariant decodeMappingPayload(const QVariant &value)
+{
+    if (!value.isValid()) {
+        return {};
+    }
+
+    if (value.metaType() == QMetaType::fromType<QDBusVariant>()) {
+        return decodeMappingPayload(qvariant_cast<QDBusVariant>(value).variant());
+    }
+
+    if (value.metaType() == QMetaType::fromType<QDBusArgument>()) {
+        const auto argument = qvariant_cast<QDBusArgument>(value);
+        if (argument.currentType() == QDBusArgument::ArrayType) {
+            return decodeMacroEvents(argument);
+        }
+    }
+
+    return unwrapVariant(value);
+}
 
 QVariant unwrapVariant(const QVariant &value)
 {
@@ -172,7 +232,7 @@ QVariant unwrapVariant(const QVariant &value)
     }
 
     if (value.metaType() == QMetaType::fromType<QDBusArgument>()) {
-        return unwrapVariant(qdbus_cast<QVariant>(qvariant_cast<QDBusArgument>(value)));
+        return value;
     }
 
     if (value.metaType() == QMetaType::fromType<QVariantList>()) {
@@ -193,6 +253,69 @@ QVariant unwrapVariant(const QVariant &value)
     }
 
     return value;
+}
+
+QVariant decodeResolutionValue(const QVariant &value)
+{
+    if (!value.isValid()) {
+        return {};
+    }
+
+    if (value.metaType() == QMetaType::fromType<QDBusVariant>()) {
+        return decodeResolutionValue(qvariant_cast<QDBusVariant>(value).variant());
+    }
+
+    if (value.metaType() == QMetaType::fromType<QDBusArgument>()) {
+        const auto argument = qvariant_cast<QDBusArgument>(value);
+        quint32 x = 0;
+        quint32 y = 0;
+        argument.beginStructure();
+        argument >> x >> y;
+        argument.endStructure();
+        return QVariantList{static_cast<int>(x), static_cast<int>(y)};
+    }
+
+    return unwrapVariant(value);
+}
+
+QVariant decodeButtonMappingValue(const QVariant &value)
+{
+    if (value.metaType() != QMetaType::fromType<QDBusArgument>()) {
+        return unwrapVariant(value);
+    }
+
+    const auto argument = qvariant_cast<QDBusArgument>(value);
+    quint32 actionType = 0;
+    QDBusVariant payload;
+    argument.beginStructure();
+    argument >> actionType >> payload;
+    argument.endStructure();
+
+    return QVariantList{
+        static_cast<int>(actionType),
+        decodeMappingPayload(payload.variant()),
+    };
+}
+
+QVariant decodeLedColorValue(const QVariant &value)
+{
+    if (value.metaType() != QMetaType::fromType<QDBusArgument>()) {
+        return unwrapVariant(value);
+    }
+
+    const auto argument = qvariant_cast<QDBusArgument>(value);
+    quint32 red = 0;
+    quint32 green = 0;
+    quint32 blue = 0;
+    argument.beginStructure();
+    argument >> red >> green >> blue;
+    argument.endStructure();
+
+    return QVariantList{
+        static_cast<int>(red),
+        static_cast<int>(green),
+        static_cast<int>(blue),
+    };
 }
 
 QVariantList recursiveList(const QVariantList &list)
@@ -1257,7 +1380,40 @@ QVariant AppController::remoteProperty(const QString &objectPath, const QString 
     if (!reply.isValid()) {
         throw std::runtime_error(reply.error().message().toStdString());
     }
-    return unwrapVariant(reply.value().variant());
+
+    const auto rawValue = reply.value().variant();
+
+    if ((interfaceName == kManagerInterface && propertyName == QStringLiteral("Devices"))
+        || (interfaceName == kDeviceInterface && propertyName == QStringLiteral("Profiles"))
+        || (interfaceName == kProfileInterface && (propertyName == QStringLiteral("Resolutions")
+                                                   || propertyName == QStringLiteral("Buttons")
+                                                   || propertyName == QStringLiteral("Leds")))) {
+        return objectPathListToVariantList(qdbus_cast<QList<QDBusObjectPath>>(rawValue));
+    }
+
+    if ((interfaceName == kProfileInterface && (propertyName == QStringLiteral("Capabilities")
+                                                || propertyName == QStringLiteral("ReportRates")
+                                                || propertyName == QStringLiteral("Debounces")))
+        || (interfaceName == kResolutionInterface && (propertyName == QStringLiteral("Capabilities")
+                                                      || propertyName == QStringLiteral("Resolutions")))
+        || (interfaceName == kButtonInterface && propertyName == QStringLiteral("ActionTypes"))
+        || (interfaceName == kLedInterface && propertyName == QStringLiteral("Modes"))) {
+        return uintListToVariantList(qdbus_cast<QList<uint>>(rawValue));
+    }
+
+    if (interfaceName == kResolutionInterface && propertyName == QStringLiteral("Resolution")) {
+        return decodeResolutionValue(rawValue);
+    }
+
+    if (interfaceName == kButtonInterface && propertyName == QStringLiteral("Mapping")) {
+        return decodeButtonMappingValue(rawValue);
+    }
+
+    if (interfaceName == kLedInterface && propertyName == QStringLiteral("Color")) {
+        return decodeLedColorValue(rawValue);
+    }
+
+    return unwrapVariant(rawValue);
 }
 
 void AppController::setRemoteProperty(const QString &objectPath, const QString &interfaceName, const QString &propertyName, const QVariant &value)
