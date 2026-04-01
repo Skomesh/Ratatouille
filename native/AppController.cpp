@@ -839,7 +839,7 @@ void AppController::commitSelectedDevice()
         return;
     }
 
-    invokeOperation(QStringLiteral("Commit requested; watch diagnostics for resync or device errors"), [&]() {
+    invokeOperation(QStringLiteral("Applying changes to device2026"), [&]() {
         callRemoteMethod(device.value(QStringLiteral("objectPath")).toString(), kDeviceInterface, QStringLiteral("Commit"));
         scheduleRefresh(QStringLiteral("Commit requested; waiting for device sync"));
         QTimer::singleShot(400, this, &AppController::refresh);
@@ -850,7 +850,7 @@ void AppController::commitSelectedDevice()
 
 void AppController::setProfileName(const QString &profilePath, const QString &name)
 {
-    invokeOperation(QStringLiteral("Profile name staged"), [&]() {
+    invokeOperation(QStringLiteral("Profile name updated"), [&]() {
         setRemoteProperty(profilePath, kProfileInterface, QStringLiteral("Name"), name.trimmed());
         scheduleRefresh(QStringLiteral("Profile name updated"));
     });
@@ -858,7 +858,7 @@ void AppController::setProfileName(const QString &profilePath, const QString &na
 
 void AppController::setProfileDisabled(const QString &profilePath, bool disabled)
 {
-    invokeOperation(QStringLiteral("Profile state staged"), [&]() {
+    invokeOperation(QStringLiteral("Profile state updated"), [&]() {
         setRemoteProperty(profilePath, kProfileInterface, QStringLiteral("Disabled"), disabled);
         scheduleRefresh(QStringLiteral("Profile enabled state updated"));
     });
@@ -866,7 +866,7 @@ void AppController::setProfileDisabled(const QString &profilePath, bool disabled
 
 void AppController::activateProfile(const QString &profilePath)
 {
-    invokeOperation(QStringLiteral("Active profile staged"), [&]() {
+    invokeOperation(QStringLiteral("Active profile set"), [&]() {
         callRemoteMethod(profilePath, kProfileInterface, QStringLiteral("SetActive"));
         scheduleRefresh(QStringLiteral("Active profile changed"));
     });
@@ -874,7 +874,7 @@ void AppController::activateProfile(const QString &profilePath)
 
 void AppController::setReportRate(const QString &profilePath, int rate)
 {
-    invokeOperation(QStringLiteral("Report rate staged"), [&]() {
+    invokeOperation(QStringLiteral("Report rate updated"), [&]() {
         setRemoteProperty(profilePath, kProfileInterface, QStringLiteral("ReportRate"), static_cast<uint>(rate));
         scheduleRefresh(QStringLiteral("Report rate updated"));
     });
@@ -882,7 +882,7 @@ void AppController::setReportRate(const QString &profilePath, int rate)
 
 void AppController::setAngleSnapping(const QString &profilePath, bool enabled)
 {
-    invokeOperation(QStringLiteral("Angle snapping staged"), [&]() {
+    invokeOperation(QStringLiteral("Angle snapping updated"), [&]() {
         setRemoteProperty(profilePath, kProfileInterface, QStringLiteral("AngleSnapping"), enabled ? 1 : 0);
         scheduleRefresh(QStringLiteral("Angle snapping updated"));
     });
@@ -890,7 +890,7 @@ void AppController::setAngleSnapping(const QString &profilePath, bool enabled)
 
 void AppController::setDebounce(const QString &profilePath, int debounceMs)
 {
-    invokeOperation(QStringLiteral("Debounce staged"), [&]() {
+    invokeOperation(QStringLiteral("Debounce updated"), [&]() {
         setRemoteProperty(profilePath, kProfileInterface, QStringLiteral("Debounce"), debounceMs);
         scheduleRefresh(QStringLiteral("Debounce updated"));
     });
@@ -898,7 +898,7 @@ void AppController::setDebounce(const QString &profilePath, int debounceMs)
 
 void AppController::setResolutionValue(const QString &resolutionPath, const QString &xValue, const QString &yValue)
 {
-    invokeOperation(QStringLiteral("Resolution staged"), [&]() {
+    invokeOperation(QStringLiteral("Resolution DPI updating"), [&]() {
         bool xOk = false;
         const auto xInt = xValue.trimmed().toUInt(&xOk);
         if (!xOk) {
@@ -924,7 +924,7 @@ void AppController::setResolutionValue(const QString &resolutionPath, const QStr
 
 void AppController::activateResolution(const QString &resolutionPath)
 {
-    invokeOperation(QStringLiteral("Active resolution staged"), [&]() {
+    invokeOperation(QStringLiteral("Active resolution set"), [&]() {
         callRemoteMethod(resolutionPath, kResolutionInterface, QStringLiteral("SetActive"));
         scheduleRefresh(QStringLiteral("Active resolution changed"));
     });
@@ -932,7 +932,7 @@ void AppController::activateResolution(const QString &resolutionPath)
 
 void AppController::setDefaultResolution(const QString &resolutionPath)
 {
-    invokeOperation(QStringLiteral("Default resolution staged"), [&]() {
+    invokeOperation(QStringLiteral("Default resolution set"), [&]() {
         callRemoteMethod(resolutionPath, kResolutionInterface, QStringLiteral("SetDefault"));
         scheduleRefresh(QStringLiteral("Default resolution changed"));
     });
@@ -940,7 +940,7 @@ void AppController::setDefaultResolution(const QString &resolutionPath)
 
 void AppController::setResolutionDisabled(const QString &resolutionPath, bool disabled)
 {
-    invokeOperation(QStringLiteral("Resolution enabled state staged"), [&]() {
+    invokeOperation(QStringLiteral("Resolution enabled state updated"), [&]() {
         setRemoteProperty(resolutionPath, kResolutionInterface, QStringLiteral("IsDisabled"), disabled);
         scheduleRefresh(QStringLiteral("Resolution enabled state updated"));
     });
@@ -957,7 +957,7 @@ void AppController::disableButton(const QString &buttonPath)
 
 void AppController::setButtonTarget(const QString &buttonPath, int targetButton)
 {
-    invokeOperation(QStringLiteral("Button remap staged"), [&]() {
+    invokeOperation(QStringLiteral("Button remap updated"), [&]() {
         setRemoteProperty(buttonPath, kButtonInterface, QStringLiteral("Mapping"),
                           makeMappingStruct(kActionTypeButton, QVariant::fromValue(static_cast<uint>(targetButton))));
         scheduleRefresh(QStringLiteral("Button remap updated"));
@@ -966,7 +966,7 @@ void AppController::setButtonTarget(const QString &buttonPath, int targetButton)
 
 void AppController::setButtonSpecial(const QString &buttonPath, int specialValue)
 {
-    invokeOperation(QStringLiteral("Special action staged"), [&]() {
+    invokeOperation(QStringLiteral("Special action updated"), [&]() {
         setRemoteProperty(buttonPath, kButtonInterface, QStringLiteral("Mapping"),
                           makeMappingStruct(kActionTypeSpecial, QVariant::fromValue(static_cast<uint>(specialValue))));
         scheduleRefresh(QStringLiteral("Button special action updated"));
@@ -975,7 +975,7 @@ void AppController::setButtonSpecial(const QString &buttonPath, int specialValue
 
 void AppController::setButtonKey(const QString &buttonPath, const QString &keyName)
 {
-    invokeOperation(QStringLiteral("Key mapping staged"), [&]() {
+    invokeOperation(QStringLiteral("Key mapping updated"), [&]() {
         const auto keyCode = static_cast<uint>(keyCodeFromName(keyName));
         setRemoteProperty(buttonPath, kButtonInterface, QStringLiteral("Mapping"),
                           makeMappingStruct(kActionTypeKey, QVariant::fromValue(keyCode)));
@@ -985,7 +985,7 @@ void AppController::setButtonKey(const QString &buttonPath, const QString &keyNa
 
 void AppController::setButtonMacro(const QString &buttonPath, const QString &macroText)
 {
-    invokeOperation(QStringLiteral("Macro staged"), [&]() {
+    invokeOperation(QStringLiteral("Macro updated"), [&]() {
         const auto events = parseMacroText(macroText);
         setRemoteProperty(buttonPath, kButtonInterface, QStringLiteral("Mapping"),
                           makeMappingStruct(kActionTypeMacro, makeMacroArray(events)));
@@ -995,7 +995,7 @@ void AppController::setButtonMacro(const QString &buttonPath, const QString &mac
 
 void AppController::setLedMode(const QString &ledPath, int modeValue)
 {
-    invokeOperation(QStringLiteral("LED mode staged"), [&]() {
+    invokeOperation(QStringLiteral("LED mode updated"), [&]() {
         setRemoteProperty(ledPath, kLedInterface, QStringLiteral("Mode"), static_cast<uint>(modeValue));
         scheduleRefresh(QStringLiteral("LED mode updated"));
     });
@@ -1003,7 +1003,7 @@ void AppController::setLedMode(const QString &ledPath, int modeValue)
 
 void AppController::setLedColor(const QString &ledPath, const QString &colorText)
 {
-    invokeOperation(QStringLiteral("LED color staged"), [&]() {
+    invokeOperation(QStringLiteral("LED color updated"), [&]() {
         const auto color = parseRgb(colorText);
         setRemoteProperty(ledPath, kLedInterface, QStringLiteral("Color"),
                           makeColorStruct(color.red(), color.green(), color.blue()));
@@ -1013,7 +1013,7 @@ void AppController::setLedColor(const QString &ledPath, const QString &colorText
 
 void AppController::setLedEffectDuration(const QString &ledPath, int durationMs)
 {
-    invokeOperation(QStringLiteral("LED duration staged"), [&]() {
+    invokeOperation(QStringLiteral("LED duration updated"), [&]() {
         setRemoteProperty(ledPath, kLedInterface, QStringLiteral("EffectDuration"), static_cast<uint>(durationMs));
         scheduleRefresh(QStringLiteral("LED duration updated"));
     });
@@ -1021,7 +1021,7 @@ void AppController::setLedEffectDuration(const QString &ledPath, int durationMs)
 
 void AppController::setLedBrightness(const QString &ledPath, int brightness)
 {
-    invokeOperation(QStringLiteral("LED brightness staged"), [&]() {
+    invokeOperation(QStringLiteral("LED brightness updated"), [&]() {
         setRemoteProperty(ledPath, kLedInterface, QStringLiteral("Brightness"), static_cast<uint>(brightness));
         scheduleRefresh(QStringLiteral("LED brightness updated"));
     });
@@ -1126,7 +1126,7 @@ QVariantMap AppController::buildSnapshot()
             {QStringLiteral("expectedApiVersion"), kExpectedApiVersion},
             {QStringLiteral("devices"), QVariantList()},
             {QStringLiteral("errorMessage"),
-             QStringLiteral("ratbagd API version %1 is incompatible with Ratatouille's expected version %2")
+             QStringLiteral("ratbagd API version %1 is incompatible (expected version %2)")
                  .arg(apiVersionInt)
                  .arg(kExpectedApiVersion)},
             {QStringLiteral("lastEvent"), m_lastEvent},
