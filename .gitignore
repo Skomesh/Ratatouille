@@ -4,6 +4,7 @@ __pycache__/
 .mypy_cache/
 
 build/
+build-native/
 dist/
 *.egg-info/
 
@@ -16,6 +17,9 @@ venv/
 CMakeFiles/
 CMakeCache.txt
 cmake-build-*/
+.qt/
+.sysdeps/
+.cache/
 
 *.o
 *.obj

@@ -1,1 +1,0 @@
-"""Ratatouille Qt/QML frontend."""

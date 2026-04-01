@@ -14,44 +14,45 @@ It is intentionally its own app instead of a Piper clone. The UI is organized ar
 
 ## Runtime requirements
 
-- Python 3.10+
-- `python3-gi` / PyGObject with `Gio` and `GLib`
-- `PySide6`
+- Qt 6.8+ with `Qt6::Core`, `Qt6::DBus`, `Qt6::Gui`, `Qt6::Qml`, and `Qt6::Quick`
+- CMake 3.21+
+- Ninja or another CMake generator
 - `ratbagd` available on the system bus
 
-## Install Python dependencies
+## Build
 
 ```bash
-python3 -m pip install -r requirements.txt
+cmake -S . -B build-native -G Ninja \
+  -DCMAKE_PREFIX_PATH="$PWD/.qt/6.8.3/gcc_64" \
+  -DOPENGL_INCLUDE_DIR="$PWD/.sysdeps/root/usr/include" \
+  -DOPENGL_gl_LIBRARY=/usr/lib/x86_64-linux-gnu/libGL.so.1 \
+  -DOPENGL_opengl_LIBRARY=/usr/lib/x86_64-linux-gnu/libOpenGL.so.0 \
+  -DOPENGL_glx_LIBRARY=/usr/lib/x86_64-linux-gnu/libGLX.so.0
+
+cmake --build build-native
 ```
 
-Or install the app package itself:
+That exact command line matches the validated no-sudo toolchain used in this repository: a local Qt SDK in `.qt/` plus locally unpacked OpenGL headers in `.sysdeps/`.
 
-```bash
-python3 -m pip install .
-```
+If you already have a system Qt 6 development environment, point `CMAKE_PREFIX_PATH` there instead.
 
 ## Run
 
 ```bash
-python3 main.py
+LD_LIBRARY_PATH="$PWD/.qt/6.8.3/gcc_64/lib:/usr/lib/x86_64-linux-gnu" \
+QT_QPA_PLATFORM=offscreen \
+./build-native/ratatouille --smoke-test
 ```
 
-You can also run the packaged module form:
+For a normal desktop launch, omit `--smoke-test` and `QT_QPA_PLATFORM=offscreen`.
 
-```bash
-python3 -m ratatouille
-```
-
-## KDE/Linux desktop integration
-
-Ratatouille now includes a local desktop launcher and icon setup for Linux:
+## Local install / bundle
 
 ```bash
 ./packaging/linux/install-local.sh
 ```
 
-This installs:
+This builds the native binary, bundles the required Qt runtime files into `~/.local/opt/ratatouille`, and installs:
 
 - `~/.local/bin/ratatouille`
 - `~/.local/share/applications/ratatouille.desktop`
@@ -70,4 +71,5 @@ If `ratbagd` is not available, the app still starts and shows the backend error 
 - The app talks to `ratbagd` directly. It does not parse `ratbagctl` output at runtime.
 - `ratbagd` API version `2` is required.
 - Device writes are staged in ratbag until `Commit()` is invoked.
-- `PySide6` is packaged via `pip`, but the `Gio`/`GLib` bindings come from the system `python3-gi` package on Linux.
+- `Device.Resync()` and DBus property changes trigger a UI refresh so the native app follows ratbag's async commit model.
+- The earlier Python prototype was checkpointed in git at commit `e352d25` and is no longer the primary app path.
