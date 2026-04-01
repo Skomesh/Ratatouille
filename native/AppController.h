@@ -124,4 +124,5 @@ private:
     QString m_selectedProfilePath;
     QString m_statusMessage;
     QString m_lastEvent;
+    int m_pendingEnumerationRefreshes = 0;
 };

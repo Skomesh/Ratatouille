@@ -680,6 +680,15 @@ void AppController::refresh()
         m_snapshot = unavailableSnapshot(QString::fromUtf8(exception.what()));
     }
 
+    if (available() && devices().isEmpty()) {
+        if (m_pendingEnumerationRefreshes < 5) {
+            ++m_pendingEnumerationRefreshes;
+            scheduleRefresh(QStringLiteral("Waiting for ratbagd device enumeration"));
+        }
+    } else {
+        m_pendingEnumerationRefreshes = 0;
+    }
+
     reconcileSelection();
     emit stateChanged();
 }
