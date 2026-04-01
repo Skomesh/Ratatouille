@@ -984,10 +984,6 @@ QVariantMap AppController::buildSnapshot()
         return unavailableSnapshot(QStringLiteral("System DBus is not available"));
     }
 
-    if (!serviceHasOwner()) {
-        return unavailableSnapshot(QStringLiteral("ratbagd is not running on the system bus"));
-    }
-
     const auto apiVersionValue = remoteProperty(kRootObjectPath, kManagerInterface, QStringLiteral("APIVersion"));
     const auto apiVersionInt = apiVersionValue.toInt();
     if (apiVersionInt != kExpectedApiVersion) {
