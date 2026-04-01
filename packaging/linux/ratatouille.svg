@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Ratatouille icon">
+  <rect width="128" height="128" rx="24" fill="#1f2937"/>
+  <path d="M64 16c-20 0-36 16-36 36v32c0 15.5 12.5 28 28 28h16c15.5 0 28-12.5 28-28V52c0-20-16-36-36-36z" fill="#e5e7eb"/>
+  <path d="M64 24c-15.5 0-28 12.5-28 28v32c0 11 9 20 20 20h16c11 0 20-9 20-20V52c0-15.5-12.5-28-28-28z" fill="#d1d5db"/>
+  <rect x="60" y="28" width="8" height="22" rx="4" fill="#111827"/>
+  <path d="M42 79c8-6 15-8 22-8 8 0 15 2 22 8" fill="none" stroke="#4b5563" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="48" cy="66" r="4" fill="#22c55e"/>
+  <circle cx="64" cy="62" r="4" fill="#f59e0b"/>
+  <circle cx="80" cy="66" r="4" fill="#3b82f6"/>
+</svg>

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Ratatouille
+Comment=Configure libratbag-compatible mice
+Exec=ratatouille
+Icon=ratatouille
+Terminal=false
+Categories=Settings;HardwareSettings;Utility;
+Keywords=mouse;ratbag;ratbagd;dpi;macro;led;
+StartupNotify=true
+SingleMainWindow=true

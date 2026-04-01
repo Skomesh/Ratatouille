@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ratatouille"
+version = "0.1.0"
+description = "A Qt/QML frontend for ratbagd"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+  { name = "skomesh" }
+]
+dependencies = [
+  "PySide6>=6.11,<7",
+]
+keywords = ["ratbag", "ratbagd", "mouse", "qt", "qml", "linux", "kde"]
+classifiers = [
+  "Environment :: X11 Applications :: Qt",
+  "Intended Audience :: End Users/Desktop",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Topic :: Desktop Environment :: K Desktop Environment (KDE)",
+  "Topic :: System :: Hardware",
+]
+
+[project.scripts]
+ratatouille = "ratatouille.bootstrap:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ratatouille = ["qml/*.qml"]
