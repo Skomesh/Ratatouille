@@ -14,12 +14,19 @@ ApplicationWindow {
     color: th.bg
 
     // ── System color scheme detection ────────────────────────────────────
+    // Application.styleHints.colorScheme (Qt 6.5+) is the reliable API;
+    // fall back to SystemPalette window lightness as secondary heuristic.
     SystemPalette { id: _sysPal; colorGroup: SystemPalette.Active }
 
     // ── Theme ────────────────────────────────────────────────────────────
     QtObject {
         id: th
-        readonly property bool dark: _sysPal.window.hslLightness < 0.5
+        readonly property bool dark: {
+            var s = Application.styleHints.colorScheme
+            if (s === Qt.ColorScheme.Dark)  return true
+            if (s === Qt.ColorScheme.Light) return false
+            return _sysPal.window.hslLightness < 0.5   // fallback
+        }
 
         // Backgrounds
         readonly property color bg:       dark ? "#0f172a"  : "#f1f5f9"
@@ -43,6 +50,10 @@ ApplicationWindow {
         // Hover overlay — white tint on dark, dark tint on light
         readonly property color hover:   dark ? "#ffffff0a" : "#00000009"
         readonly property color hoverMd: dark ? "#ffffff14" : "#00000012"
+
+        // Option button surface — distinct from panel, usable as button bg
+        // Dark: Slate-700 on Slate-800 panel; Light: Slate-200 on white panel
+        readonly property color optionBg: dark ? "#334155" : "#e2e8f0"
 
         readonly property int   radius:   8
         readonly property int   radiusSm: 4
@@ -650,8 +661,8 @@ ApplicationWindow {
                                                         appState.selectedProfile.objectPath, modelData)
                                                     background: Rectangle {
                                                         radius: th.radiusSm
-                                                        color: parent.isOn ? th.accent : (parent.pressed ? th.border : th.hoverMd)
-                                                        border.color: parent.isOn ? th.accent : th.border; border.width: 1
+                                                        color: parent.isOn ? th.accent : (parent.pressed ? th.accentDim : th.optionBg)
+                                                        border.color: parent.isOn ? th.accent : "transparent"; border.width: parent.isOn ? 2 : 0
                                                     }
                                                     contentItem: Label {
                                                         text: parent.text; color: parent.isOn ? "white" : th.text
@@ -719,8 +730,8 @@ ApplicationWindow {
                                                         appState.selectedProfile.objectPath, modelData)
                                                     background: Rectangle {
                                                         radius: th.radiusSm
-                                                        color: parent.isOn ? th.accent : (parent.pressed ? th.border : th.hoverMd)
-                                                        border.color: parent.isOn ? th.accent : th.border; border.width: 1
+                                                        color: parent.isOn ? th.accent : (parent.pressed ? th.accentDim : th.optionBg)
+                                                        border.color: parent.isOn ? th.accent : "transparent"; border.width: parent.isOn ? 2 : 0
                                                     }
                                                     contentItem: Label {
                                                         text: parent.text; color: parent.isOn ? "white" : th.text
@@ -959,8 +970,8 @@ ApplicationWindow {
                                         onClicked: root.currentButtonIndex = index
                                         background: Rectangle {
                                             radius: 14
-                                            color: parent.isCur ? th.accent : (parent.pressed ? th.border : th.hover)
-                                            border.color: parent.isCur ? th.accent : th.border; border.width: 1
+                                            color: parent.isCur ? th.accent : (parent.pressed ? th.accentDim : th.optionBg)
+                                            border.color: parent.isCur ? th.accent : "transparent"; border.width: parent.isCur ? 2 : 0
                                         }
                                         contentItem: Label {
                                             text: parent.text
@@ -1019,8 +1030,8 @@ ApplicationWindow {
                                                         }
                                                         background: Rectangle {
                                                             radius: th.radiusSm
-                                                            color: parent.isSel ? th.accent : (parent.pressed ? th.border : th.hover)
-                                                            border.color: parent.isSel ? th.accent : th.border; border.width: 1
+                                                            color: parent.isSel ? th.accent : (parent.pressed ? th.accentDim : th.optionBg)
+                                                            border.color: parent.isSel ? th.accent : "transparent"; border.width: parent.isSel ? 2 : 0
                                                         }
                                                         contentItem: Label {
                                                             text: parent.text
@@ -1042,8 +1053,8 @@ ApplicationWindow {
                                                 to: Math.max(
                                                     (appState.selectedDevice && appState.selectedDevice.buttonCount
                                                         ? appState.selectedDevice.buttonCount : 1) - 1, 0)
-                                                value: root.currentButton && root.currentButton.mappingButton !== null
-                                                    ? root.currentButton.mappingButton : 0
+                                                value: (root.currentButton && root.currentButton.mappingButton != null)
+                                                    ? (root.currentButton.mappingButton || 0) : 0
                                                 onValueModified: appState.setButtonTarget(
                                                     root.currentButton.objectPath, value)
                                             }
@@ -1151,8 +1162,8 @@ ApplicationWindow {
                                         onClicked: root.currentLedIndex = index
                                         background: Rectangle {
                                             radius: 14
-                                            color: parent.isCur ? th.accent : (parent.pressed ? th.border : th.hover)
-                                            border.color: parent.isCur ? th.accent : th.border; border.width: 1
+                                            color: parent.isCur ? th.accent : (parent.pressed ? th.accentDim : th.optionBg)
+                                            border.color: parent.isCur ? th.accent : "transparent"; border.width: parent.isCur ? 2 : 0
                                         }
                                         contentItem: Label {
                                             text: parent.text
@@ -1207,8 +1218,8 @@ ApplicationWindow {
                                                         onClicked: appState.setLedMode(root.currentLed.objectPath, modelData.value)
                                                         background: Rectangle {
                                                             radius: th.radiusSm
-                                                            color: parent.isOn ? th.accent : (parent.pressed ? th.border : th.hover)
-                                                            border.color: parent.isOn ? th.accent : th.border; border.width: 1
+                                                            color: parent.isOn ? th.accent : (parent.pressed ? th.accentDim : th.optionBg)
+                                                            border.color: parent.isOn ? th.accent : "transparent"; border.width: parent.isOn ? 2 : 0
                                                         }
                                                         contentItem: Label {
                                                             text: parent.text
