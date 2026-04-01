@@ -13,22 +13,39 @@ ApplicationWindow {
     title: "Ratatouille"
     color: th.bg
 
+    // ── System color scheme detection ────────────────────────────────────
+    SystemPalette { id: _sysPal; colorGroup: SystemPalette.Active }
+
     // ── Theme ────────────────────────────────────────────────────────────
     QtObject {
         id: th
-        readonly property color bg:         "#0f172a"
-        readonly property color panel:      "#1e293b"
-        readonly property color border:     "#334155"
-        readonly property color accent:     "#6366f1"
-        readonly property color accentDim:  "#4f46e5"
-        readonly property color text:       "#f1f5f9"
-        readonly property color textMuted:  "#94a3b8"
-        readonly property color textDim:    "#64748b"
-        readonly property color success:    "#22c55e"
-        readonly property color warning:    "#f59e0b"
-        readonly property color error:      "#ef4444"
-        readonly property int   radius:     8
-        readonly property int   radiusSm:   4
+        readonly property bool dark: _sysPal.window.hslLightness < 0.5
+
+        // Backgrounds
+        readonly property color bg:       dark ? "#0f172a"  : "#f1f5f9"
+        readonly property color panel:    dark ? "#1e293b"  : "#ffffff"
+        readonly property color border:   dark ? "#334155"  : "#cbd5e1"
+
+        // Accent (indigo)
+        readonly property color accent:    dark ? "#6366f1" : "#4f46e5"
+        readonly property color accentDim: dark ? "#4f46e5" : "#4338ca"
+
+        // Text  (raised in dark mode for proper WCAG AA contrast)
+        readonly property color text:      dark ? "#f1f5f9" : "#0f172a"
+        readonly property color textMuted: dark ? "#cbd5e1" : "#475569"
+        readonly property color textDim:   dark ? "#94a3b8" : "#64748b"
+
+        // Semantic (lighter in dark mode for contrast on dark backgrounds)
+        readonly property color success: dark ? "#4ade80" : "#16a34a"
+        readonly property color warning: dark ? "#fbbf24" : "#d97706"
+        readonly property color error:   dark ? "#f87171" : "#dc2626"
+
+        // Hover overlay — white tint on dark, dark tint on light
+        readonly property color hover:   dark ? "#ffffff0a" : "#00000009"
+        readonly property color hoverMd: dark ? "#ffffff14" : "#00000012"
+
+        readonly property int   radius:   8
+        readonly property int   radiusSm: 4
     }
 
     // ── State ────────────────────────────────────────────────────────────
@@ -92,6 +109,21 @@ ApplicationWindow {
         return 0
     }
 
+    // Returns marker objects {frac, label} for common DPI values present in sv
+    function _dpiMarkers(sv) {
+        var common = [600, 800, 1000, 1200, 2000, 4000, 8000, 16000]
+        var out = []
+        for (var i = 0; i < sv.length; i++) {
+            if (common.indexOf(sv[i]) >= 0) {
+                out.push({
+                    frac:  sv.length > 1 ? i / (sv.length - 1) : 0.5,
+                    label: sv[i] >= 1000 ? (sv[i] / 1000) + "k" : sv[i].toString()
+                })
+            }
+        }
+        return out
+    }
+
     // ── Header ───────────────────────────────────────────────────────────
     header: ToolBar {
         height: 52
@@ -118,7 +150,9 @@ ApplicationWindow {
             // ratbagd status chip
             Rectangle {
                 radius: 12
-                color: appState.available ? "#16a34a18" : "#7f1d1d18"
+                color: appState.available
+                    ? Qt.rgba(th.success.r, th.success.g, th.success.b, 0.15)
+                    : Qt.rgba(th.error.r,   th.error.g,   th.error.b,   0.15)
                 border.color: appState.available ? th.success : th.error
                 border.width: 1
                 Layout.preferredHeight: 26
@@ -138,7 +172,7 @@ ApplicationWindow {
             Rectangle {
                 visible: appState.incompatible
                 radius: 12
-                color: "#78350f18"
+                color: Qt.rgba(th.warning.r, th.warning.g, th.warning.b, 0.15)
                 border.color: th.warning; border.width: 1
                 Layout.preferredHeight: 26
                 implicitWidth: _incompat.implicitWidth + 20
@@ -167,7 +201,7 @@ ApplicationWindow {
                 }
                 background: Rectangle {
                     radius: th.radiusSm
-                    color: parent.hovered ? "#ffffff0f" : "transparent"
+                    color: parent.hovered ? th.hoverMd : "transparent"
                 }
             }
 
@@ -204,7 +238,7 @@ ApplicationWindow {
             Layout.fillWidth: true
             height: _errLbl.implicitHeight + 16
             visible: appState.errorMessage.length > 0
-            color: "#7f1d1d28"
+            color: Qt.rgba(th.error.r, th.error.g, th.error.b, 0.15)
             Rectangle {
                 anchors.bottom: parent.bottom; width: parent.width; height: 1
                 color: th.error; opacity: 0.4
@@ -214,7 +248,7 @@ ApplicationWindow {
                 anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
                 anchors.leftMargin: 16; anchors.rightMargin: 16
                 text: "\u26a0  " + appState.errorMessage
-                color: "#fca5a5"; wrapMode: Text.Wrap; font.pixelSize: 13
+                color: th.error; wrapMode: Text.Wrap; font.pixelSize: 13
             }
         }
 
@@ -257,8 +291,9 @@ ApplicationWindow {
                                 highlighted: appState.selectedDevice.objectPath === modelData.objectPath
                                 background: Rectangle {
                                     radius: th.radiusSm
-                                    color: parent.highlighted ? "#6366f128"
-                                         : (parent.hovered ? "#ffffff0a" : "transparent")
+                                    color: parent.highlighted
+                                        ? Qt.rgba(th.accent.r, th.accent.g, th.accent.b, 0.15)
+                                        : (parent.hovered ? th.hover : "transparent")
                                 }
                                 contentItem: Column {
                                     spacing: 2; topPadding: 6; bottomPadding: 6; leftPadding: 6
@@ -296,8 +331,9 @@ ApplicationWindow {
                                 highlighted: appState.selectedProfile.objectPath === modelData.objectPath
                                 background: Rectangle {
                                     radius: th.radiusSm
-                                    color: parent.highlighted ? "#6366f128"
-                                         : (parent.hovered ? "#ffffff0a" : "transparent")
+                                    color: parent.highlighted
+                                        ? Qt.rgba(th.accent.r, th.accent.g, th.accent.b, 0.15)
+                                        : (parent.hovered ? th.hover : "transparent")
                                 }
                                 contentItem: Item {
                                     implicitHeight: _profRow.implicitHeight + 12
@@ -548,7 +584,7 @@ ApplicationWindow {
                                             }
                                             Rectangle {
                                                 visible: appState.selectedProfile.isDirty
-                                                radius: 10; color: "#78350f28"
+                                                radius: 10; color: Qt.rgba(th.warning.r, th.warning.g, th.warning.b, 0.15)
                                                 border.color: th.warning; border.width: 1
                                                 implicitWidth: _dirtylbl.implicitWidth + 16; implicitHeight: 24
                                                 Label {
@@ -614,7 +650,7 @@ ApplicationWindow {
                                                         appState.selectedProfile.objectPath, modelData)
                                                     background: Rectangle {
                                                         radius: th.radiusSm
-                                                        color: parent.isOn ? th.accent : (parent.pressed ? th.border : "#ffffff0f")
+                                                        color: parent.isOn ? th.accent : (parent.pressed ? th.border : th.hoverMd)
                                                         border.color: parent.isOn ? th.accent : th.border; border.width: 1
                                                     }
                                                     contentItem: Label {
@@ -683,7 +719,7 @@ ApplicationWindow {
                                                         appState.selectedProfile.objectPath, modelData)
                                                     background: Rectangle {
                                                         radius: th.radiusSm
-                                                        color: parent.isOn ? th.accent : (parent.pressed ? th.border : "#ffffff0f")
+                                                        color: parent.isOn ? th.accent : (parent.pressed ? th.border : th.hoverMd)
                                                         border.color: parent.isOn ? th.accent : th.border; border.width: 1
                                                     }
                                                     contentItem: Label {
@@ -754,7 +790,7 @@ ApplicationWindow {
                                                 // Active pill
                                                 Rectangle {
                                                     radius: 12
-                                                    color: modelData.isActive ? "#16a34a28" : "transparent"
+                                                    color: modelData.isActive ? Qt.rgba(th.success.r, th.success.g, th.success.b, 0.15) : "transparent"
                                                     border.color: modelData.isActive ? th.success : th.border; border.width: 1
                                                     implicitWidth: _apl.implicitWidth + 20; implicitHeight: 26
                                                     Label {
@@ -774,7 +810,7 @@ ApplicationWindow {
                                                 // Default pill
                                                 Rectangle {
                                                     radius: 12
-                                                    color: modelData.isDefault ? "#78350f28" : "transparent"
+                                                    color: modelData.isDefault ? Qt.rgba(th.warning.r, th.warning.g, th.warning.b, 0.15) : "transparent"
                                                     border.color: modelData.isDefault ? th.warning : th.border; border.width: 1
                                                     implicitWidth: _dpl.implicitWidth + 20; implicitHeight: 26
                                                     Label {
@@ -808,47 +844,63 @@ ApplicationWindow {
                                             // DPI slider (when supported values available)
                                             ColumnLayout {
                                                 visible: sv.length > 0
-                                                Layout.fillWidth: true; spacing: 4
+                                                Layout.fillWidth: true; spacing: 2
 
+                                                // Slider row (slider + DPI readout)
                                                 RowLayout {
                                                     Layout.fillWidth: true; spacing: 12
-                                                    Slider {
-                                                        id: _ds
-                                                        Layout.fillWidth: true
-                                                        from: 0; to: Math.max(sv.length - 1, 0)
-                                                        stepSize: 1; snapMode: Slider.SnapAlways
-                                                        value: sliderIdx
-                                                        onPressedChanged: {
-                                                            if (!pressed && sv.length > 0) {
-                                                                var dpi = sv[Math.round(value)]
-                                                                appState.setResolutionValue(
-                                                                    modelData.objectPath, dpi.toString(), "")
+
+                                                    ColumnLayout {
+                                                        Layout.fillWidth: true; spacing: 0
+
+                                                        Slider {
+                                                            id: _ds
+                                                            Layout.fillWidth: true
+                                                            from: 0; to: Math.max(sv.length - 1, 0)
+                                                            stepSize: 1; snapMode: Slider.SnapAlways
+                                                            value: sliderIdx
+                                                            onPressedChanged: {
+                                                                if (!pressed && sv.length > 0) {
+                                                                    var dpi = sv[Math.round(value)]
+                                                                    appState.setResolutionValue(
+                                                                        modelData.objectPath, dpi.toString(), "")
+                                                                }
+                                                            }
+                                                        }
+
+                                                        // Tick markers at common DPI values
+                                                        Item {
+                                                            Layout.fillWidth: true; height: 18
+                                                            visible: sv.length > 1
+                                                            Repeater {
+                                                                model: root._dpiMarkers(sv)
+                                                                delegate: Item {
+                                                                    property var _m: modelData
+                                                                    x: _ds.handle.width / 2
+                                                                        + _m.frac * _ds.availableWidth - 1
+                                                                    width: 2; height: parent.height
+                                                                    Rectangle {
+                                                                        anchors.top: parent.top
+                                                                        anchors.horizontalCenter: parent.horizontalCenter
+                                                                        width: 2; height: 5; radius: 1
+                                                                        color: th.border
+                                                                    }
+                                                                    Label {
+                                                                        anchors.top: parent.top
+                                                                        anchors.topMargin: 7
+                                                                        anchors.horizontalCenter: parent.horizontalCenter
+                                                                        text: _m.label
+                                                                        font.pixelSize: 9; color: th.textDim
+                                                                    }
+                                                                }
                                                             }
                                                         }
                                                     }
+
                                                     Label {
                                                         text: (sv.length > 0 ? sv[Math.round(_ds.value)] : curDpi) + " DPI"
                                                         font.pixelSize: 14; font.bold: true; color: th.text
                                                         Layout.preferredWidth: 96
-                                                    }
-                                                }
-
-                                                // Tick labels (only if reasonable count)
-                                                Row {
-                                                    Layout.fillWidth: true
-                                                    visible: sv.length > 1 && sv.length <= 10
-                                                    Repeater {
-                                                        model: sv
-                                                        Item {
-                                                            width: (parent.width) / sv.length; height: 14
-                                                            Label {
-                                                                anchors.centerIn: parent
-                                                                text: modelData >= 1000
-                                                                    ? (modelData / 1000) + "k"
-                                                                    : modelData.toString()
-                                                                font.pixelSize: 9; color: th.textDim
-                                                            }
-                                                        }
                                                     }
                                                 }
                                             }
@@ -907,7 +959,7 @@ ApplicationWindow {
                                         onClicked: root.currentButtonIndex = index
                                         background: Rectangle {
                                             radius: 14
-                                            color: parent.isCur ? th.accent : (parent.pressed ? th.border : "#ffffff0a")
+                                            color: parent.isCur ? th.accent : (parent.pressed ? th.border : th.hover)
                                             border.color: parent.isCur ? th.accent : th.border; border.width: 1
                                         }
                                         contentItem: Label {
@@ -967,7 +1019,7 @@ ApplicationWindow {
                                                         }
                                                         background: Rectangle {
                                                             radius: th.radiusSm
-                                                            color: parent.isSel ? th.accent : (parent.pressed ? th.border : "#ffffff0a")
+                                                            color: parent.isSel ? th.accent : (parent.pressed ? th.border : th.hover)
                                                             border.color: parent.isSel ? th.accent : th.border; border.width: 1
                                                         }
                                                         contentItem: Label {
@@ -1099,7 +1151,7 @@ ApplicationWindow {
                                         onClicked: root.currentLedIndex = index
                                         background: Rectangle {
                                             radius: 14
-                                            color: parent.isCur ? th.accent : (parent.pressed ? th.border : "#ffffff0a")
+                                            color: parent.isCur ? th.accent : (parent.pressed ? th.border : th.hover)
                                             border.color: parent.isCur ? th.accent : th.border; border.width: 1
                                         }
                                         contentItem: Label {
@@ -1155,7 +1207,7 @@ ApplicationWindow {
                                                         onClicked: appState.setLedMode(root.currentLed.objectPath, modelData.value)
                                                         background: Rectangle {
                                                             radius: th.radiusSm
-                                                            color: parent.isOn ? th.accent : (parent.pressed ? th.border : "#ffffff0a")
+                                                            color: parent.isOn ? th.accent : (parent.pressed ? th.border : th.hover)
                                                             border.color: parent.isOn ? th.accent : th.border; border.width: 1
                                                         }
                                                         contentItem: Label {

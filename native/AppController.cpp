@@ -839,7 +839,7 @@ void AppController::commitSelectedDevice()
         return;
     }
 
-    invokeOperation(QStringLiteral("Applying changes to device2026"), [&]() {
+    invokeOperation(QStringLiteral("Applying changes to device…"), [&]() {
         callRemoteMethod(device.value(QStringLiteral("objectPath")).toString(), kDeviceInterface, QStringLiteral("Commit"));
         scheduleRefresh(QStringLiteral("Commit requested; waiting for device sync"));
         QTimer::singleShot(400, this, &AppController::refresh);

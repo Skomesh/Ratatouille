@@ -13,6 +13,14 @@ Item {
     property color currentColor: "#ff0000"
     signal colorCommitted(string hexColor)
 
+    // Adapt label colors to dark/light system theme
+    SystemPalette { id: _cePal; colorGroup: SystemPalette.Active }
+    readonly property bool  _dark:      _cePal.window.hslLightness < 0.5
+    readonly property color _lbl:       _dark ? "#94a3b8" : "#64748b"
+    readonly property color _rColor:    _dark ? "#f87171" : "#dc2626"
+    readonly property color _gColor:    _dark ? "#4ade80" : "#15803d"
+    readonly property color _bColor:    _dark ? "#818cf8" : "#4f46e5"
+
     // Single internal source of truth
     property color _ic: currentColor
     onCurrentColorChanged: { if (_ic !== currentColor) _ic = currentColor }
@@ -66,11 +74,11 @@ Item {
                 Label {
                     text: "HEX"
                     font.pixelSize: 10; font.bold: true
-                    color: "#94a3b8"
+                    color: root._lbl
                 }
                 RowLayout {
                     spacing: 4
-                    Label { text: "#"; color: "#94a3b8" }
+                    Label { text: "#"; color: root._lbl }
                     TextField {
                         id: _hexField
                         Layout.preferredWidth: 86
@@ -91,12 +99,12 @@ Item {
         }
 
         // ── RGB ─────────────────────────────────────────────────────────
-        Label { text: "RGB"; font.pixelSize: 10; font.bold: true; color: "#94a3b8" }
+        Label { text: "RGB"; font.pixelSize: 10; font.bold: true; color: root._lbl }
         GridLayout {
             columns: 3; columnSpacing: 8; rowSpacing: 6
             Layout.fillWidth: true
 
-            Label { text: "R"; color: "#ef4444"; font.pixelSize: 12; font.bold: true }
+            Label { text: "R"; color: root._rColor; font.pixelSize: 12; font.bold: true }
             Slider {
                 Layout.fillWidth: true; from: 0; to: 255; stepSize: 1; value: root._r
                 onMoved: root._applyRGB(value, root._g, root._b)
@@ -107,7 +115,7 @@ Item {
                 onValueModified: { root._applyRGB(value, root._g, root._b); root._commit() }
             }
 
-            Label { text: "G"; color: "#22c55e"; font.pixelSize: 12; font.bold: true }
+            Label { text: "G"; color: root._gColor; font.pixelSize: 12; font.bold: true }
             Slider {
                 Layout.fillWidth: true; from: 0; to: 255; stepSize: 1; value: root._g
                 onMoved: root._applyRGB(root._r, value, root._b)
@@ -118,7 +126,7 @@ Item {
                 onValueModified: { root._applyRGB(root._r, value, root._b); root._commit() }
             }
 
-            Label { text: "B"; color: "#818cf8"; font.pixelSize: 12; font.bold: true }
+            Label { text: "B"; color: root._bColor; font.pixelSize: 12; font.bold: true }
             Slider {
                 Layout.fillWidth: true; from: 0; to: 255; stepSize: 1; value: root._b
                 onMoved: root._applyRGB(root._r, root._g, value)
@@ -131,12 +139,12 @@ Item {
         }
 
         // ── HSV ─────────────────────────────────────────────────────────
-        Label { text: "HSV"; font.pixelSize: 10; font.bold: true; color: "#94a3b8" }
+        Label { text: "HSV"; font.pixelSize: 10; font.bold: true; color: root._lbl }
         GridLayout {
             columns: 3; columnSpacing: 8; rowSpacing: 6
             Layout.fillWidth: true
 
-            Label { text: "H°"; color: "#94a3b8"; font.pixelSize: 12 }
+            Label { text: "H°"; color: root._lbl; font.pixelSize: 12 }
             Slider {
                 Layout.fillWidth: true; from: 0; to: 360; stepSize: 1; value: root._h
                 onMoved: root._applyHSV(value, root._s, root._vv)
@@ -147,7 +155,7 @@ Item {
                 onValueModified: { root._applyHSV(value, root._s, root._vv); root._commit() }
             }
 
-            Label { text: "S%"; color: "#94a3b8"; font.pixelSize: 12 }
+            Label { text: "S%"; color: root._lbl; font.pixelSize: 12 }
             Slider {
                 Layout.fillWidth: true; from: 0; to: 100; stepSize: 1; value: root._s
                 onMoved: root._applyHSV(root._h, value, root._vv)
@@ -158,7 +166,7 @@ Item {
                 onValueModified: { root._applyHSV(root._h, value, root._vv); root._commit() }
             }
 
-            Label { text: "V%"; color: "#94a3b8"; font.pixelSize: 12 }
+            Label { text: "V%"; color: root._lbl; font.pixelSize: 12 }
             Slider {
                 Layout.fillWidth: true; from: 0; to: 100; stepSize: 1; value: root._vv
                 onMoved: root._applyHSV(root._h, root._s, value)
