@@ -49,59 +49,66 @@ constexpr quint32 kMacroPress = 1;
 constexpr quint32 kMacroRelease = 2;
 constexpr quint32 kMacroWait = 3;
 
-QMap<int, QString> deviceTypeLabels()
+// Label maps are built once (static local) and returned by const-ref to avoid
+// repeated heap allocation on every property read / snapshot build.
+
+const QMap<int, QString>& deviceTypeLabels()
 {
-    return {
+    static const QMap<int, QString> map = {
         {0, QStringLiteral("Unspecified")},
         {1, QStringLiteral("Other")},
         {2, QStringLiteral("Mouse")},
         {3, QStringLiteral("Keyboard")},
     };
+    return map;
 }
 
-QMap<int, QString> profileCapabilityLabels()
+const QMap<int, QString>& profileCapabilityLabels()
 {
-    return {
+    static const QMap<int, QString> map = {
         {100, QStringLiteral("Writable name")},
         {101, QStringLiteral("Set default")},
         {102, QStringLiteral("Disable")},
         {103, QStringLiteral("Write only")},
     };
+    return map;
 }
 
-QMap<int, QString> resolutionCapabilityLabels()
+const QMap<int, QString>& resolutionCapabilityLabels()
 {
-    return {
+    static const QMap<int, QString> map = {
         {1, QStringLiteral("Separate X/Y DPI")},
         {2, QStringLiteral("Enable/disable")},
     };
+    return map;
 }
 
-QMap<int, QString> actionTypeLabels()
+const QMap<int, QString>& actionTypeLabels()
 {
-    return {
-        {static_cast<int>(kActionTypeNone), QStringLiteral("Disabled")},
-        {static_cast<int>(kActionTypeButton), QStringLiteral("Button")},
+    static const QMap<int, QString> map = {
+        {static_cast<int>(kActionTypeNone),    QStringLiteral("Disabled")},
+        {static_cast<int>(kActionTypeButton),  QStringLiteral("Button")},
         {static_cast<int>(kActionTypeSpecial), QStringLiteral("Special")},
-        {static_cast<int>(kActionTypeKey), QStringLiteral("Key")},
-        {static_cast<int>(kActionTypeMacro), QStringLiteral("Macro")},
+        {static_cast<int>(kActionTypeKey),     QStringLiteral("Key")},
+        {static_cast<int>(kActionTypeMacro),   QStringLiteral("Macro")},
         {static_cast<int>(kActionTypeUnknown), QStringLiteral("Unknown")},
     };
+    return map;
 }
 
-QMap<int, QString> specialActionLabels()
+const QMap<int, QString>& specialActionLabels()
 {
-    return {
-        {1 << 30, QStringLiteral("Unknown")},
-        {(1 << 30) + 1, QStringLiteral("Doubleclick")},
-        {(1 << 30) + 2, QStringLiteral("Wheel left")},
-        {(1 << 30) + 3, QStringLiteral("Wheel right")},
-        {(1 << 30) + 4, QStringLiteral("Wheel up")},
-        {(1 << 30) + 5, QStringLiteral("Wheel down")},
-        {(1 << 30) + 6, QStringLiteral("Ratchet mode switch")},
-        {(1 << 30) + 7, QStringLiteral("Resolution cycle up")},
-        {(1 << 30) + 8, QStringLiteral("Resolution cycle down")},
-        {(1 << 30) + 9, QStringLiteral("Resolution up")},
+    static const QMap<int, QString> map = {
+        {1 << 30,        QStringLiteral("Unknown")},
+        {(1 << 30) +  1, QStringLiteral("Doubleclick")},
+        {(1 << 30) +  2, QStringLiteral("Wheel left")},
+        {(1 << 30) +  3, QStringLiteral("Wheel right")},
+        {(1 << 30) +  4, QStringLiteral("Wheel up")},
+        {(1 << 30) +  5, QStringLiteral("Wheel down")},
+        {(1 << 30) +  6, QStringLiteral("Ratchet mode switch")},
+        {(1 << 30) +  7, QStringLiteral("Resolution cycle up")},
+        {(1 << 30) +  8, QStringLiteral("Resolution cycle down")},
+        {(1 << 30) +  9, QStringLiteral("Resolution up")},
         {(1 << 30) + 10, QStringLiteral("Resolution down")},
         {(1 << 30) + 11, QStringLiteral("Resolution alternate")},
         {(1 << 30) + 12, QStringLiteral("Resolution default")},
@@ -112,25 +119,28 @@ QMap<int, QString> specialActionLabels()
         {(1 << 30) + 17, QStringLiteral("Second mode")},
         {(1 << 30) + 18, QStringLiteral("Battery level")},
     };
+    return map;
 }
 
-QMap<int, QString> ledModeLabels()
+const QMap<int, QString>& ledModeLabels()
 {
-    return {
+    static const QMap<int, QString> map = {
         {0, QStringLiteral("Off")},
         {1, QStringLiteral("On")},
         {2, QStringLiteral("Cycle")},
         {3, QStringLiteral("Breathing")},
     };
+    return map;
 }
 
-QMap<int, QString> colorDepthLabels()
+const QMap<int, QString>& colorDepthLabels()
 {
-    return {
+    static const QMap<int, QString> map = {
         {0, QStringLiteral("Monochrome")},
         {1, QStringLiteral("RGB 8-bit")},
         {2, QStringLiteral("RGB 1-bit")},
     };
+    return map;
 }
 
 QVariantMap optionMap(int value, const QString &label)
@@ -1202,8 +1212,9 @@ QVariantMap AppController::buildProfile(const QString &objectPath)
         ledsValue.append(buildLed(ledPath));
     }
 
-    const auto capabilities = toIntList(remoteProperty(objectPath, kProfileInterface, QStringLiteral("Capabilities")));
-    const auto reportRates = toIntList(remoteProperty(objectPath, kProfileInterface, QStringLiteral("ReportRates")));
+    const auto capabilities    = toIntList(remoteProperty(objectPath, kProfileInterface, QStringLiteral("Capabilities")));
+    const auto reportRates     = toIntList(remoteProperty(objectPath, kProfileInterface, QStringLiteral("ReportRates")));
+    const auto debounceOptions = toIntList(remoteProperty(objectPath, kProfileInterface, QStringLiteral("Debounces")));
     const auto angleSnappingRaw = remoteProperty(objectPath, kProfileInterface, QStringLiteral("AngleSnapping"));
     const auto debounceRaw = remoteProperty(objectPath, kProfileInterface, QStringLiteral("Debounce"));
     const auto name = remoteProperty(objectPath, kProfileInterface, QStringLiteral("Name")).toString();
@@ -1241,7 +1252,7 @@ QVariantMap AppController::buildProfile(const QString &objectPath)
         {QStringLiteral("reportRates"), intListToVariantList(reportRates)},
         {QStringLiteral("angleSnapping"), angleSnappingValue},
         {QStringLiteral("debounce"), debounceValue},
-        {QStringLiteral("debounces"), intListToVariantList(toIntList(remoteProperty(objectPath, kProfileInterface, QStringLiteral("Debounces"))))},
+        {QStringLiteral("debounces"), intListToVariantList(debounceOptions)},
         {QStringLiteral("resolutions"), resolutionsValue},
         {QStringLiteral("buttons"), buttonsValue},
         {QStringLiteral("leds"), ledsValue},
@@ -1251,9 +1262,10 @@ QVariantMap AppController::buildProfile(const QString &objectPath)
 
 QVariantMap AppController::buildResolution(const QString &objectPath)
 {
-    const auto capabilities = toIntList(remoteProperty(objectPath, kResolutionInterface, QStringLiteral("Capabilities")));
-    const auto resolution = normalizeResolution(remoteProperty(objectPath, kResolutionInterface, QStringLiteral("Resolution")));
-    const auto index = remoteProperty(objectPath, kResolutionInterface, QStringLiteral("Index")).toInt();
+    const auto capabilities    = toIntList(remoteProperty(objectPath, kResolutionInterface, QStringLiteral("Capabilities")));
+    const auto resolution      = normalizeResolution(remoteProperty(objectPath, kResolutionInterface, QStringLiteral("Resolution")));
+    const auto supportedValues = toIntList(remoteProperty(objectPath, kResolutionInterface, QStringLiteral("Resolutions")));
+    const auto index           = remoteProperty(objectPath, kResolutionInterface, QStringLiteral("Index")).toInt();
 
     return {
         {QStringLiteral("objectPath"), objectPath},
@@ -1262,12 +1274,12 @@ QVariantMap AppController::buildResolution(const QString &objectPath)
         {QStringLiteral("capabilityLabels"), stringsToVariantList(capabilityLabels(capabilities, resolutionCapabilityLabels()))},
         {QStringLiteral("supportsSeparateXY"), capabilities.contains(1) || resolution.size() == 2},
         {QStringLiteral("canDisable"), capabilities.contains(2)},
-        {QStringLiteral("isActive"), remoteProperty(objectPath, kResolutionInterface, QStringLiteral("IsActive")).toBool()},
-        {QStringLiteral("isDefault"), remoteProperty(objectPath, kResolutionInterface, QStringLiteral("IsDefault")).toBool()},
+        {QStringLiteral("isActive"),   remoteProperty(objectPath, kResolutionInterface, QStringLiteral("IsActive")).toBool()},
+        {QStringLiteral("isDefault"),  remoteProperty(objectPath, kResolutionInterface, QStringLiteral("IsDefault")).toBool()},
         {QStringLiteral("isDisabled"), remoteProperty(objectPath, kResolutionInterface, QStringLiteral("IsDisabled")).toBool()},
-        {QStringLiteral("resolution"), resolution},
-        {QStringLiteral("supportedValues"), intListToVariantList(toIntList(remoteProperty(objectPath, kResolutionInterface, QStringLiteral("Resolutions"))))},
-        {QStringLiteral("displayValue"), formatResolution(resolution)},
+        {QStringLiteral("resolution"),      resolution},
+        {QStringLiteral("supportedValues"), intListToVariantList(supportedValues)},
+        {QStringLiteral("displayValue"),    formatResolution(resolution)},
         {QStringLiteral("label"), QStringLiteral("Slot %1 - %2").arg(index).arg(formatResolution(resolution))},
     };
 }
@@ -1383,6 +1395,8 @@ QVariant AppController::remoteProperty(const QString &objectPath, const QString 
 
     const auto rawValue = reply.value().variant();
 
+    // ratbag returns several properties as typed DBus containers that require
+    // interface-specific decoding before they can be used as plain QVariants.
     if ((interfaceName == kManagerInterface && propertyName == QStringLiteral("Devices"))
         || (interfaceName == kDeviceInterface && propertyName == QStringLiteral("Profiles"))
         || (interfaceName == kProfileInterface && (propertyName == QStringLiteral("Resolutions")

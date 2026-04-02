@@ -1,26 +1,33 @@
+# Python (prototype artifacts)
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .mypy_cache/
-
-build/
-build-native/
-dist/
 *.egg-info/
-
 .venv/
 venv/
 
-.idea/
-.vscode/
+# Build output
+build/
+build-native/
+dist/
+cmake-build-*/
+_CPack_Packages/
+install_manifest.txt
+Testing/
 
+# CMake / Ninja generated files
 CMakeFiles/
 CMakeCache.txt
-cmake-build-*/
+.ninja_deps
+.ninja_log
+Makefile
+
+# Qt SDK and system deps (repo-local, not committed)
 .qt/
 .sysdeps/
-.cache/
 
+# Compiled objects and libraries
 *.o
 *.obj
 *.so
@@ -28,3 +35,24 @@ cmake-build-*/
 *.dll
 *.dylib
 *.exe
+*.moc
+*.qrc.depends
+
+# Qt / QML compiled caches
+*.qmlc
+*.jsc
+
+# Qt Creator per-user files
+*.user
+*.user.*
+.qmake.stash
+
+# Editor / OS artifacts
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.cache/

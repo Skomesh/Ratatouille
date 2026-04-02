@@ -217,3 +217,9 @@ If `ratbagd` is not available when Ratatouille starts, the app shows a backend e
 ## License
 
 This project does not currently have a license file. If you intend to use or distribute it, contact the author first.
+
+---
+
+## Development notes
+
+This project was built with assistance from **GitHub Copilot** (powered by Claude Sonnet), a generative AI coding tool. AI assistance was used throughout: architecture planning, DBus integration code, QML UI design, dark/light mode theming, and documentation.

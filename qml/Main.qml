@@ -59,6 +59,43 @@ ApplicationWindow {
         readonly property int   radiusSm: 4
     }
 
+    // ── Reusable inline components ────────────────────────────────────────
+
+    // OptionButton: a solid-bg button that highlights with the accent color
+    // when selected. Used for polling rate, debounce, button/LED selectors,
+    // action-type choosers, and LED mode pickers.
+    component OptionButton: Button {
+        id: _optBtn
+
+        property bool  isSelected:    false
+        property int   btnRadius:     th.radiusSm
+        property int   fontSize:      13
+        property color idleTextColor: th.text
+
+        background: Rectangle {
+            radius:       _optBtn.btnRadius
+            color:        _optBtn.isSelected ? th.accent
+                        : (_optBtn.pressed   ? th.accentDim : th.optionBg)
+            border.color: _optBtn.isSelected ? th.accent : "transparent"
+            border.width: _optBtn.isSelected ? 2 : 0
+        }
+        contentItem: Label {
+            text:                _optBtn.text
+            color:               _optBtn.isSelected ? "white" : _optBtn.idleTextColor
+            font.pixelSize:      _optBtn.fontSize
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment:   Text.AlignVCenter
+        }
+    }
+
+    // SectionLabel: small all-caps section header, dimmed to distinguish from
+    // content labels.
+    component SectionLabel: Label {
+        font.pixelSize: 10
+        font.bold:      true
+        color:          th.textDim
+    }
+
     // ── State ────────────────────────────────────────────────────────────
     property int  _tabIdx:            0
     property int  currentButtonIndex: 0
@@ -349,26 +386,26 @@ ApplicationWindow {
                                 contentItem: Item {
                                     implicitHeight: _profRow.implicitHeight + 12
                                     RowLayout {
-                                    id: _profRow
-                                    anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
-                                    anchors.leftMargin: 4
-                                    spacing: 8
-                                    Rectangle {
-                                        width: 3; height: 32; radius: 2
-                                        color: modelData.isActive ? th.accent : "transparent"
-                                    }
-                                    Column {
-                                        spacing: 2
-                                        Label {
-                                            text: modelData.label
-                                            font.pixelSize: 13; font.bold: modelData.isActive
-                                            color: th.text
+                                        id: _profRow
+                                        anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
+                                        anchors.leftMargin: 4
+                                        spacing: 8
+                                        Rectangle {
+                                            width: 3; height: 32; radius: 2
+                                            color: modelData.isActive ? th.accent : "transparent"
                                         }
-                                        Label {
-                                            text: modelData.name.length > 0 ? modelData.name : "Unnamed"
-                                            font.pixelSize: 11; color: th.textMuted
+                                        Column {
+                                            spacing: 2
+                                            Label {
+                                                text: modelData.label
+                                                font.pixelSize: 13; font.bold: modelData.isActive
+                                                color: th.text
+                                            }
+                                            Label {
+                                                text: modelData.name.length > 0 ? modelData.name : "Unnamed"
+                                                font.pixelSize: 11; color: th.textMuted
+                                            }
                                         }
-                                    }
                                     } // RowLayout _profRow
                                 } // Item contentItem
                                 onClicked: appState.selectProfile(modelData.objectPath)
@@ -545,7 +582,7 @@ ApplicationWindow {
                                         anchors { left: parent.left; right: parent.right; top: parent.top }
                                         anchors.margins: 16; spacing: 12
 
-                                        Label { text: "PROFILE SETTINGS"; font.pixelSize: 10; font.bold: true; color: th.textDim }
+                                        SectionLabel { text: "PROFILE SETTINGS" }
 
                                         RowLayout {
                                             spacing: 10; Layout.fillWidth: true
@@ -647,27 +684,18 @@ ApplicationWindow {
                                         anchors { left: parent.left; right: parent.right; top: parent.top }
                                         anchors.margins: 16; spacing: 10
 
-                                        Label { text: "POLLING RATE"; font.pixelSize: 10; font.bold: true; color: th.textDim }
+                                        SectionLabel { text: "POLLING RATE" }
 
                                         Flow {
                                             Layout.fillWidth: true; spacing: 8
                                             Repeater {
                                                 model: appState.selectedProfile.reportRates || []
-                                                Button {
+                                                OptionButton {
                                                     required property int modelData
-                                                    property bool isOn: appState.selectedProfile.reportRate === modelData
+                                                    isSelected: appState.selectedProfile.reportRate === modelData
                                                     text: modelData + " Hz"
                                                     onClicked: appState.setReportRate(
                                                         appState.selectedProfile.objectPath, modelData)
-                                                    background: Rectangle {
-                                                        radius: th.radiusSm
-                                                        color: parent.isOn ? th.accent : (parent.pressed ? th.accentDim : th.optionBg)
-                                                        border.color: parent.isOn ? th.accent : "transparent"; border.width: parent.isOn ? 2 : 0
-                                                    }
-                                                    contentItem: Label {
-                                                        text: parent.text; color: parent.isOn ? "white" : th.text
-                                                        font.pixelSize: 13; horizontalAlignment: Text.AlignHCenter
-                                                    }
                                                 }
                                             }
                                         }
@@ -690,7 +718,7 @@ ApplicationWindow {
 
                                         ColumnLayout {
                                             spacing: 2
-                                            Label { text: "ANGLE SNAPPING"; font.pixelSize: 10; font.bold: true; color: th.textDim }
+                                            SectionLabel { text: "ANGLE SNAPPING" }
                                             Label { text: "Straightens diagonal movements"; font.pixelSize: 12; color: th.textMuted }
                                         }
                                         Item { Layout.fillWidth: true }
@@ -716,27 +744,18 @@ ApplicationWindow {
                                         anchors { left: parent.left; right: parent.right; top: parent.top }
                                         anchors.margins: 16; spacing: 10
 
-                                        Label { text: "DEBOUNCE"; font.pixelSize: 10; font.bold: true; color: th.textDim }
+                                        SectionLabel { text: "DEBOUNCE" }
 
                                         Flow {
                                             Layout.fillWidth: true; spacing: 8
                                             Repeater {
                                                 model: appState.selectedProfile.debounces || []
-                                                Button {
+                                                OptionButton {
                                                     required property int modelData
-                                                    property bool isOn: appState.selectedProfile.debounce === modelData
+                                                    isSelected: appState.selectedProfile.debounce === modelData
                                                     text: modelData + " ms"
                                                     onClicked: appState.setDebounce(
                                                         appState.selectedProfile.objectPath, modelData)
-                                                    background: Rectangle {
-                                                        radius: th.radiusSm
-                                                        color: parent.isOn ? th.accent : (parent.pressed ? th.accentDim : th.optionBg)
-                                                        border.color: parent.isOn ? th.accent : "transparent"; border.width: parent.isOn ? 2 : 0
-                                                    }
-                                                    contentItem: Label {
-                                                        text: parent.text; color: parent.isOn ? "white" : th.text
-                                                        font.pixelSize: 13; horizontalAlignment: Text.AlignHCenter
-                                                    }
                                                 }
                                             }
                                         }
@@ -773,13 +792,13 @@ ApplicationWindow {
                                         border.width: modelData.isActive ? 2 : 1
                                         implicitHeight: _rcc.implicitHeight + 28
 
-                                        property var sv: modelData.supportedValues || []
+                                        property var dpiValues: modelData.supportedValues || []
                                         property int curDpi: modelData.resolution && modelData.resolution.length > 0
-                                            ? modelData.resolution[0] : (sv.length > 0 ? sv[0] : 0)
+                                            ? modelData.resolution[0] : (dpiValues.length > 0 ? dpiValues[0] : 0)
                                         property int curDpiY: modelData.resolution && modelData.resolution.length > 1
                                             ? modelData.resolution[1] : curDpi
                                         property int sliderIdx: {
-                                            var idx = sv.indexOf(curDpi)
+                                            var idx = dpiValues.indexOf(curDpi)
                                             return idx >= 0 ? idx : 0
                                         }
 
@@ -854,7 +873,7 @@ ApplicationWindow {
 
                                             // DPI slider (when supported values available)
                                             ColumnLayout {
-                                                visible: sv.length > 0
+                                                visible: dpiValues.length > 0
                                                 Layout.fillWidth: true; spacing: 2
 
                                                 // Slider row (slider + DPI readout)
@@ -867,12 +886,12 @@ ApplicationWindow {
                                                         Slider {
                                                             id: _ds
                                                             Layout.fillWidth: true
-                                                            from: 0; to: Math.max(sv.length - 1, 0)
+                                                            from: 0; to: Math.max(dpiValues.length - 1, 0)
                                                             stepSize: 1; snapMode: Slider.SnapAlways
                                                             value: sliderIdx
                                                             onPressedChanged: {
-                                                                if (!pressed && sv.length > 0) {
-                                                                    var dpi = sv[Math.round(value)]
+                                                                if (!pressed && dpiValues.length > 0) {
+                                                                    var dpi = dpiValues[Math.round(value)]
                                                                     appState.setResolutionValue(
                                                                         modelData.objectPath, dpi.toString(), "")
                                                                 }
@@ -882,9 +901,9 @@ ApplicationWindow {
                                                         // Tick markers at common DPI values
                                                         Item {
                                                             Layout.fillWidth: true; height: 18
-                                                            visible: sv.length > 1
+                                                            visible: dpiValues.length > 1
                                                             Repeater {
-                                                                model: root._dpiMarkers(sv)
+                                                                model: root._dpiMarkers(dpiValues)
                                                                 delegate: Item {
                                                                     property var _m: modelData
                                                                     x: _ds.handle.width / 2
@@ -909,7 +928,7 @@ ApplicationWindow {
                                                     }
 
                                                     Label {
-                                                        text: (sv.length > 0 ? sv[Math.round(_ds.value)] : curDpi) + " DPI"
+                                                        text: (dpiValues.length > 0 ? dpiValues[Math.round(_ds.value)] : curDpi) + " DPI"
                                                         font.pixelSize: 14; font.bold: true; color: th.text
                                                         Layout.preferredWidth: 96
                                                     }
@@ -918,7 +937,7 @@ ApplicationWindow {
 
                                             // Fallback text inputs when no supported values
                                             RowLayout {
-                                                visible: sv.length === 0
+                                                visible: dpiValues.length === 0
                                                 spacing: 8
                                                 Label { text: "X DPI"; color: th.textMuted; font.pixelSize: 12 }
                                                 TextField {
@@ -962,22 +981,15 @@ ApplicationWindow {
                                 Layout.fillWidth: true; spacing: 8
                                 Repeater {
                                     model: appState.buttons
-                                    Button {
+                                    OptionButton {
                                         required property var modelData
                                         required property int index
-                                        property bool isCur: root.currentButtonIndex === index
+                                        isSelected:    root.currentButtonIndex === index
+                                        btnRadius:     14
+                                        fontSize:      12
+                                        idleTextColor: th.textMuted
                                         text: "Button " + modelData.index
                                         onClicked: root.currentButtonIndex = index
-                                        background: Rectangle {
-                                            radius: 14
-                                            color: parent.isCur ? th.accent : (parent.pressed ? th.accentDim : th.optionBg)
-                                            border.color: parent.isCur ? th.accent : "transparent"; border.width: parent.isCur ? 2 : 0
-                                        }
-                                        contentItem: Label {
-                                            text: parent.text
-                                            color: parent.isCur ? "white" : th.textMuted
-                                            font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter
-                                        }
                                     }
                                 }
                             }
@@ -1014,29 +1026,19 @@ ApplicationWindow {
                                         // Action type selector
                                         ColumnLayout {
                                             Layout.fillWidth: true; spacing: 8
-                                            Label { text: "ACTION TYPE"; font.pixelSize: 10; font.bold: true; color: th.textDim }
+                                            SectionLabel { text: "ACTION TYPE" }
                                             Flow {
                                                 Layout.fillWidth: true; spacing: 8
                                                 Repeater {
                                                     model: root.currentButton ? root.currentButton.actionTypeOptions : []
-                                                    Button {
+                                                    OptionButton {
                                                         required property var modelData
-                                                        property bool isSel: root.selectedActionType === modelData.value
+                                                        isSelected: root.selectedActionType === modelData.value
                                                         text: modelData.label
                                                         onClicked: {
                                                             root.selectedActionType = modelData.value
                                                             if (modelData.value === 0)
                                                                 appState.disableButton(root.currentButton.objectPath)
-                                                        }
-                                                        background: Rectangle {
-                                                            radius: th.radiusSm
-                                                            color: parent.isSel ? th.accent : (parent.pressed ? th.accentDim : th.optionBg)
-                                                            border.color: parent.isSel ? th.accent : "transparent"; border.width: parent.isSel ? 2 : 0
-                                                        }
-                                                        contentItem: Label {
-                                                            text: parent.text
-                                                            color: parent.isSel ? "white" : th.text
-                                                            font.pixelSize: 13; horizontalAlignment: Text.AlignHCenter
                                                         }
                                                     }
                                                 }
@@ -1154,22 +1156,15 @@ ApplicationWindow {
                                 Layout.fillWidth: true; spacing: 8
                                 Repeater {
                                     model: appState.leds
-                                    Button {
+                                    OptionButton {
                                         required property var modelData
                                         required property int index
-                                        property bool isCur: root.currentLedIndex === index
+                                        isSelected:    root.currentLedIndex === index
+                                        btnRadius:     14
+                                        fontSize:      12
+                                        idleTextColor: th.textMuted
                                         text: "LED " + modelData.index
                                         onClicked: root.currentLedIndex = index
-                                        background: Rectangle {
-                                            radius: 14
-                                            color: parent.isCur ? th.accent : (parent.pressed ? th.accentDim : th.optionBg)
-                                            border.color: parent.isCur ? th.accent : "transparent"; border.width: parent.isCur ? 2 : 0
-                                        }
-                                        contentItem: Label {
-                                            text: parent.text
-                                            color: parent.isCur ? "white" : th.textMuted
-                                            font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter
-                                        }
                                     }
                                 }
                             }
@@ -1206,26 +1201,16 @@ ApplicationWindow {
                                         // Mode buttons
                                         ColumnLayout {
                                             Layout.fillWidth: true; spacing: 8
-                                            Label { text: "MODE"; font.pixelSize: 10; font.bold: true; color: th.textDim }
+                                            SectionLabel { text: "MODE" }
                                             Flow {
                                                 Layout.fillWidth: true; spacing: 8
                                                 Repeater {
                                                     model: root.currentLed ? root.currentLed.modeOptions : []
-                                                    Button {
+                                                    OptionButton {
                                                         required property var modelData
-                                                        property bool isOn: root.currentLed && root.currentLed.mode === modelData.value
+                                                        isSelected: root.currentLed && root.currentLed.mode === modelData.value
                                                         text: modelData.label
                                                         onClicked: appState.setLedMode(root.currentLed.objectPath, modelData.value)
-                                                        background: Rectangle {
-                                                            radius: th.radiusSm
-                                                            color: parent.isOn ? th.accent : (parent.pressed ? th.accentDim : th.optionBg)
-                                                            border.color: parent.isOn ? th.accent : "transparent"; border.width: parent.isOn ? 2 : 0
-                                                        }
-                                                        contentItem: Label {
-                                                            text: parent.text
-                                                            color: parent.isOn ? "white" : th.text
-                                                            font.pixelSize: 13; horizontalAlignment: Text.AlignHCenter
-                                                        }
                                                     }
                                                 }
                                             }
@@ -1266,7 +1251,7 @@ ApplicationWindow {
                                                   || root.currentLed.mode === 3)
                                             ColumnLayout {
                                                 spacing: 4
-                                                Label { text: "DURATION"; font.pixelSize: 10; font.bold: true; color: th.textDim }
+                                                SectionLabel { text: "DURATION" }
                                                 Label {
                                                     text: _durs.value + " ms"
                                                     font.pixelSize: 14; font.bold: true; color: th.text
@@ -1289,7 +1274,7 @@ ApplicationWindow {
                                             Layout.fillWidth: true; spacing: 16
                                             ColumnLayout {
                                                 spacing: 4
-                                                Label { text: "BRIGHTNESS"; font.pixelSize: 10; font.bold: true; color: th.textDim }
+                                                SectionLabel { text: "BRIGHTNESS" }
                                                 Label {
                                                     text: Math.round(_brts.value).toString()
                                                     font.pixelSize: 14; font.bold: true; color: th.text
@@ -1323,7 +1308,7 @@ ApplicationWindow {
                         ColumnLayout {
                             anchors.fill: parent; anchors.margins: 24; spacing: 12
 
-                            Label { text: "DIAGNOSTICS"; font.pixelSize: 10; font.bold: true; color: th.textDim }
+                            SectionLabel { text: "DIAGNOSTICS" }
 
                             Rectangle {
                                 Layout.fillWidth: true; Layout.fillHeight: true
