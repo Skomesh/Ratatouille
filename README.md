@@ -2,7 +2,7 @@
 
 A native Linux mouse configuration app built on top of [libratbag](https://github.com/libratbag/libratbag)'s `ratbagd` DBus daemon. Ratatouille gives you a clean, modern Qt interface to configure your gaming mouse — profiles, DPI, button mappings, LEDs, polling rate, and more — without touching the terminal.
 
-> **Name note:** "Ratatouille" is a working placeholder. The app is intentionally its own thing and not a Piper clone.
+This app was created because I had issues with other GUI-based programs that implement libratbag and wanted a quick solution using generative AI coding tools.
 
 ---
 
@@ -14,7 +14,6 @@ A native Linux mouse configuration app built on top of [libratbag](https://githu
 - **Resolutions/DPI** — horizontal slider with labeled tick marks at common DPI values; distinct active/default indicators per resolution stage
 - **Button mapping** — remap any button to another button, a key binding, a macro, a special action, or disable it
 - **LED configuration** — full color picker with hex, RGB, and HSV inputs that all stay in sync; brightness, effect duration, and mode controls
-- **Apply workflow** — change what you want, then hit **Apply**; no internal staging exposed to the user
 - **Dark and light mode** — adapts to your desktop color scheme via the XDG portal (KDE/GNOME)
 - **Diagnostics** — raw backend state and recent event log, scrollable
 
@@ -149,21 +148,13 @@ ctest --test-dir build-native --output-on-failure
 └────────────────────────────────────────────┘
 ```
 
-Key design decisions:
-
-- **No `ratbagctl` at runtime.** The app speaks the ratbagd DBus API directly.
-- **Apply, not stage.** All edits are accumulated in ratbagd's in-memory state. Pressing **Apply** calls `Device.Commit()` which pushes everything to hardware in one shot.
-- **Capability-driven UI.** Tabs, controls, and options only appear when the device/profile/button/LED actually reports that capability. Nothing is hardcoded for a specific mouse.
-- **API version gate.** The app checks `Manager.APIVersion` at startup and shows an incompatibility warning if the running `ratbagd` is not API version 2.
-- **Async refresh.** After commit, the app polls for a ratbagd `Resync` signal and schedules staggered re-reads to pick up hardware-confirmed values.
-
 ---
 
 ## Device compatibility
 
 Ratatouille works with any mouse supported by [libratbag](https://github.com/libratbag/libratbag). Check the [device support list](https://github.com/libratbag/libratbag/tree/master/data/devices) to see if your mouse is included.
 
-Tested on: **Logitech G703 LS** (5 profiles, 6 buttons, 2 LEDs).
+Tested on: **Logitech G703 LS**.
 
 ---
 
@@ -216,10 +207,10 @@ If `ratbagd` is not available when Ratatouille starts, the app shows a backend e
 
 ## License
 
-This project does not currently have a license file. If you intend to use or distribute it, contact the author first.
+This project uses the GNU General Public License v3.0.
 
 ---
 
 ## Development notes
 
-This project was built with assistance from **GitHub Copilot** (powered by Claude Sonnet), a generative AI coding tool. AI assistance was used throughout: architecture planning, DBus integration code, QML UI design, dark/light mode theming, and documentation.
+This project was built with assistance from **GitHub Copilot** (powered by Claude Sonnet and OpenAI GPT-5.4), a generative AI coding tool. AI assistance was used throughout: architecture planning, DBus integration code, QML UI design, dark/light mode theming, and documentation.
